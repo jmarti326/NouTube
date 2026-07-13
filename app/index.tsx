@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useObserveEffect } from '@legendapp/state/react'
 import { ui$ } from '@/states/ui'
 import { openSharedUrl } from '@/lib/page'
+import { MINIMIZE_AND_GO_HOME_SCRIPT, resolveBackAction } from '@/lib/back-navigation'
 import { Asset } from 'expo-asset'
 import { useIncomingShare } from 'expo-sharing'
 import { parseSharedUrl } from '@/lib/share-intent'
@@ -100,6 +101,14 @@ export default function HomeScreen() {
 
     const backSubscription = BackHandler.addEventListener('hardwareBackPress', function () {
       const webview = ui$.webview.get()
+      const action = resolveBackAction({
+        pageUrl: ui$.pageUrl.get(),
+        miniPlayerEnabled: settings$.miniPlayer.get(),
+      })
+      if (webview && action.type === 'minimize-home') {
+        webview.executeJavaScript?.(MINIMIZE_AND_GO_HOME_SCRIPT)
+        return true
+      }
       webview?.goBack()
       return true
     })
